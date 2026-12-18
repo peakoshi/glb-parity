@@ -1,0 +1,43 @@
+{
+  "name": "@peakoshi/glb-parity",
+  "version": "0.1.0",
+  "description": "Compare geometry, winding, and material semantics of two GLB 2.0 files even when vertex order changes",
+  "author": "Peakoshi",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/peakoshi/glb-parity.git"
+  },
+  "homepage": "https://github.com/peakoshi/glb-parity#readme",
+  "bugs": {
+    "url": "https://github.com/peakoshi/glb-parity/issues"
+  },
+  "keywords": [
+    "glb",
+    "gltf",
+    "3d",
+    "mesh",
+    "parity",
+    "ci",
+    "geometry",
+    "zero-dependencies"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": "./src/index.js",
+  "bin": {
+    "glb-parity": "./src/cli.js"
+  },
+  "files": [
+    "src",
+    "examples"
+  ],
+  "scripts": {
+    "test": "node --test test/glb-parity.test.js"
+  }
+}
