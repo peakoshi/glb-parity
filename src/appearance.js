@@ -135,14 +135,16 @@ export function readAppearance({ document, readView }) {
 
   function material(description) {
     const pbr = description.pbrMetallicRoughness ?? {};
+    const alphaMode = description.alphaMode ?? 'OPAQUE';
+    const alphaCutoff = scalar(description.alphaCutoff ?? 0.5, 'alphaCutoff');
     return {
       factors: {
         baseColorFactor: vector(pbr.baseColorFactor ?? [1, 1, 1, 1], 4, 'baseColorFactor'),
         metallicFactor: scalar(pbr.metallicFactor ?? 1, 'metallicFactor'),
         roughnessFactor: scalar(pbr.roughnessFactor ?? 1, 'roughnessFactor'),
         emissiveFactor: vector(description.emissiveFactor ?? [0, 0, 0], 3, 'emissiveFactor'),
-        alphaMode: description.alphaMode ?? 'OPAQUE',
-        alphaCutoff: scalar(description.alphaCutoff ?? 0.5, 'alphaCutoff'),
+        alphaMode,
+        alphaCutoff: alphaMode === 'MASK' ? alphaCutoff : 0.5, // unused in other modes
         doubleSided: description.doubleSided ?? false,
         normalScale: scalar(description.normalTexture?.scale ?? 1, 'normal scale'),
         occlusionStrength: scalar(description.occlusionTexture?.strength ?? 1, 'occlusion strength'),

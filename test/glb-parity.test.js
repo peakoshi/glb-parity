@@ -380,6 +380,19 @@ test('core PBR factors normalize defaults and detect numeric or enum drift', () 
   regress(jsonEdit(d => { d.materials[0].pbrMetallicRoughness.roughnessFactor = 0.5; }), ['material-factor']);
 });
 
+test('alpha cutoff is compared only for masked materials', () => {
+  const alpha = (alphaMode, alphaCutoff) => jsonEdit(d => {
+    Object.assign(d.materials[0], { alphaMode, alphaCutoff });
+  });
+  for (const mode of ['OPAQUE', 'BLEND']) {
+    assert.deepEqual(compareGlb(alpha(mode, 0.5), alpha(mode, 0.9)).differences, []);
+  }
+  const masked = compareGlb(alpha('MASK', 0.5), alpha('MASK', 0.9)).differences;
+  assert.deepEqual(masked.map(d => d.code), ['material-factor']);
+  assert.match(masked[0].path, /alphaCutoff/);
+  assert.throws(() => compareGlb(baseline, alpha('OPAQUE', 'x')), /alphaCutoff/);
+});
+
 test('bound texture dimensions, format, alpha capability, sampler, and content', () => {
   regress(cubeGlb({ texture: png({ width: 2, height: 3 }) }), ['texture-dimensions']);
   regress(cubeGlb({ texture: png({ alpha: true }) }), ['texture-alpha']);
