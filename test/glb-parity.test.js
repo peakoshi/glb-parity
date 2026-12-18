@@ -429,6 +429,25 @@ test('a rotated parent correctly rotates a translated child and its bounds', () 
   assert.ok(after.every((value, i) => Math.abs(value - [-1, 1, -1, 1, 3, 1][i]) < 1e-14));
 });
 
+test('camera names and extras are metadata while projection values are compared', () => {
+  const camera = edit => jsonEdit(d => {
+    d.cameras = [{ type: 'perspective', perspective: { yfov: 0.7, znear: 0.1 } }];
+    d.nodes.push({ camera: 0 });
+    edit(d.cameras[0]);
+  });
+  const plain = camera(() => {});
+  const labelled = camera(c => {
+    c.name = 'Main';
+    c.extras = { tool: 1 };
+    c.perspective.extras = { note: 'x' };
+  });
+  assert.deepEqual(compareGlb(plain, labelled).differences, []);
+  assert.deepEqual(compareGlb(labelled, plain).differences, []);
+  const zoomed = camera(c => { c.perspective.yfov = 0.8; });
+  assert.ok(compareGlb(plain, zoomed).differences.some(d => d.code === 'cameras'));
+  assert.throws(() => compareGlb(plain, jsonEdit(d => { d.cameras = [null]; })), /Candidate: Expected a camera object/);
+});
+
 test('morph deltas and default weights are checked', () => {
   function withMorph(position, weight) {
     return jsonEdit(d => {

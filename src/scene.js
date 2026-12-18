@@ -59,6 +59,19 @@ export function uvBounds(attribute, { rotation, offset, scale }) {
   return bounds({ values, size: 2 });
 }
 
+// Names and extras are application metadata, as they are on nodes, meshes and materials.
+function cameraSemantics(camera) {
+  requireInput(camera !== null && typeof camera === 'object', 'Expected a camera object');
+  const { name, extras, ...semantics } = camera;
+  for (const projection of ['perspective', 'orthographic']) {
+    if (semantics[projection] !== null && typeof semantics[projection] === 'object') {
+      const { extras: ignored, ...values } = semantics[projection];
+      semantics[projection] = values;
+    }
+  }
+  return semantics;
+}
+
 export function readScene(document, meshes) {
   const nodes = (document.nodes ?? []).map(node => {
     const mesh = node.mesh === undefined ? undefined : entry(meshes, node.mesh, 'node mesh');
@@ -73,7 +86,7 @@ export function readScene(document, meshes) {
     };
   });
   const parents = new Array(nodes.length).fill(-1);
-  const cameras = document.cameras ?? [];
+  const cameras = (document.cameras ?? []).map(cameraSemantics);
   for (const [index, node] of nodes.entries()) {
     if (node.camera !== null) entry(cameras, node.camera, 'node camera');
     for (const child of node.children) {
