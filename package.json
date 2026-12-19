@@ -1,6 +1,6 @@
 {
   "name": "@peakoshi/glb-parity",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compare geometry, winding, and material semantics of two GLB 2.0 files even when vertex order changes",
   "author": "Peakoshi",
   "license": "MIT",

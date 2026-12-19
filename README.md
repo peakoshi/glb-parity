@@ -14,10 +14,10 @@ Requires Node.js 22 or later. The CLI and library have zero runtime dependencies
 
 ## Install
 
-Install the [GitHub release](https://github.com/peakoshi/glb-parity/releases/tag/v0.1.0) to compare your own exports.
+Install the [GitHub release](https://github.com/peakoshi/glb-parity/releases/tag/v0.1.1) to compare your own exports.
 
 ```sh
-npm install --global https://github.com/peakoshi/glb-parity/releases/download/v0.1.0/peakoshi-glb-parity-0.1.0.tgz
+npm install --global https://github.com/peakoshi/glb-parity/releases/download/v0.1.1/peakoshi-glb-parity-0.1.1.tgz
 glb-parity baseline.glb candidate.glb
 ```
 

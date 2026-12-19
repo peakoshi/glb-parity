@@ -195,7 +195,16 @@ function topologyOrder(sources, incidents) {
   return order;
 }
 
-function sameGroupedTopology(sources, beforeCells, afterCells) {
+function incidentSignatures(topology, groups) {
+  const keys = Array.from({ length: groups.length }, () => []);
+  for (const cell of topology) {
+    const key = cellKey(cell.map(vertex => groups[vertex]));
+    for (const vertex of new Set(cell)) keys[vertex].push(key);
+  }
+  return keys.map(list => list.sort().join('|'));
+}
+
+function refineSources(sources, beforeCells, afterCells) {
   const parent = Int32Array.from(sources.keys());
   function root(index) {
     while (parent[index] !== index) {
@@ -212,16 +221,24 @@ function sameGroupedTopology(sources, beforeCells, afterCells) {
   }
   const baselineGroup = parent.map((_, index) => root(index));
   const candidateGroup = sources.map(([source]) => baselineGroup[source]);
-  return equalCounts(cellCounts(beforeCells, baselineGroup), cellCounts(afterCells, candidateGroup));
+  if (!equalCounts(cellCounts(beforeCells, baselineGroup), cellCounts(afterCells, candidateGroup))) return null;
+
+  // A valid correspondence also preserves each vertex's incident cells, including multiplicity.
+  const before = incidentSignatures(beforeCells, baselineGroup);
+  const after = incidentSignatures(afterCells, candidateGroup);
+  return sources.map((group, vertex) => group.filter(source => before[source] === after[vertex]));
 }
 
 function solve(sources, beforeCells, afterCells) {
+  if (sources.some(group => group.length > 1)) {
+    sources = refineSources(sources, beforeCells, afterCells);
+    if (!sources || sources.some(group => group.length === 0)) return {};
+  }
   if (sources.every(group => group.length === 1)) {
     const map = sources.map(([source]) => source);
     return new Set(map).size === map.length && equalCounts(cellCounts(beforeCells), cellCounts(afterCells, map))
       ? { map, ambiguous: false } : {};
   }
-  if (!sameGroupedTopology(sources, beforeCells, afterCells)) return {};
 
   const remaining = cellCounts(beforeCells);
   const map = new Array(sources.length).fill(-1);

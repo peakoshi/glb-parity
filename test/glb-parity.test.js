@@ -221,6 +221,27 @@ function positionPrimitive(positions, indices) {
   };
 }
 
+test('reversed non-indexed grid matches without losing winding', () => {
+  const triangles = [];
+  for (let y = 0; y < 100; y++) {
+    for (let x = 0; x < 100; x++) {
+      const p = [x, y, 0], q = [x + 1, y, 0], r = [x + 1, y + 1, 0], s = [x, y + 1, 0];
+      triangles.push([p, q, r], [p, r, s]);
+    }
+  }
+  const mesh = () => {
+    const values = triangles.flat(2);
+    return { vertexCount: values.length / 3, indexCount: 0, mode: 4, attributes: { POSITION: { size: 3, values } } };
+  };
+  const before = mesh();
+  triangles.reverse();
+  const match = matchPrimitive(before, mesh());
+  assert.equal(match.ok, true);
+  assert.equal(match.ambiguous, false);
+  triangles[0].reverse();
+  assert.deepEqual(matchPrimitive(before, mesh()).issues, ['topology']);
+});
+
 test('unwelded duplicates preserve winding multiplicity', () => {
   const positions = Array.from({ length: 24 }, () => [0, 0, 0, 1, 0, 0, 0, 1, 0]).flat();
   const triangles = Array.from({ length: 24 }, (_, i) => {
