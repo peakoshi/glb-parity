@@ -12,7 +12,16 @@ Compare the geometry, triangle winding, vertex attributes, transforms, and PBR m
 
 Requires Node.js 22 or later. The CLI and library have zero runtime dependencies. Pair this tool with [Khronos glTF-Validator](https://github.com/KhronosGroup/glTF-Validator) for schema checks; `glb-parity` checks whether two exports agree semantically.
 
-## Quickstart
+## Install
+
+Install the [GitHub release](https://github.com/peakoshi/glb-parity/releases/tag/v0.1.0) to compare your own exports.
+
+```sh
+npm install --global https://github.com/peakoshi/glb-parity/releases/download/v0.1.0/peakoshi-glb-parity-0.1.0.tgz
+glb-parity baseline.glb candidate.glb
+```
+
+## Try the sample models
 
 From a checkout, generate a cube with UV seams and vertex colors, a reordered copy, and a copy with one flipped triangle:
 
@@ -38,7 +47,7 @@ FAIL: 1 semantic difference
   [topology] meshes[0].primitives[0]: No one-to-one vertex mapping preserves connectivity and winding
 ```
 
-Install from the checkout with `npm install -g .` to use the `glb-parity` command. In CI, add `--json` to get one JSON verdict on stdout with `ok`, `verdict`, model counts, and named differences. Exit status is **0** for parity, **1** for a regression, or **2** for invalid input, unsupported data, or incorrect usage.
+In CI, add `--json` to get one JSON verdict on stdout with `ok`, `verdict`, model counts, and named differences. Exit status is **0** for parity, **1** for a regression, or **2** for invalid input, unsupported data, or incorrect usage.
 
 ```sh
 glb-parity --json --position 0.00001 --uv 0.0001 baseline.glb candidate.glb > parity.json
